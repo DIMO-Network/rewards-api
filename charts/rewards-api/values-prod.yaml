@@ -21,7 +21,7 @@ env:
   FETCH_API_GRPC_ADDR: fetch-api-prod:8086
   META_TRANSACTION_SEND_TOPIC: topic.transaction.request.send
   META_TRANSACTION_STATUS_TOPIC: topic.transaction.request.status
-  KAFKA_BROKERS: kafka-prod-dimo-kafka-kafka-brokers:9092
+  KAFKA_BROKERS: kafka-prod-dimo-kafka-kafka-bootstrap:9092
   CONSUMER_GROUP: rewards-api
   ISSUANCE_CONTRACT_ADDRESS: '0x8129f3cD3EBA82136Caf5aB87E2321c958Da5B63'
   TRANSFER_BATCH_SIZE: 100
