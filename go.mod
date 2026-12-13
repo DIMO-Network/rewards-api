@@ -1,6 +1,6 @@
 module github.com/DIMO-Network/rewards-api
 
-go 1.25.0
+go 1.27
 
 replace github.com/ericlagergren/decimal => github.com/ericlagergren/decimal v0.0.0-20181231230500-73749d4874d5
 
