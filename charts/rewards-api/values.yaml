@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/rewards-api
   pullPolicy: IfNotPresent
-  tag: bdbf131
+  tag: 01f5ffc
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -103,7 +103,6 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 podDisruptionBudget:
-  # maxUnavailable, not minAvailable: with one replica, minAvailable 1 blocks every node drain.
   maxUnavailable: 1
 kafka:
   clusterName: kafka-dev-dimo-kafka
