@@ -2,7 +2,7 @@ replicaCount: 2
 image:
   repository: dimozone/rewards-api
   pullPolicy: IfNotPresent
-  tag: 1.34.0
+  tag: 1.34.1
 cronJob:
   enabled: true
   schedule: 0 5 * * 1
@@ -48,20 +48,17 @@ nodeSelector: {}
 tolerations: []
 affinity: {}
 podDisruptionBudget:
-  # maxUnavailable, not minAvailable: with one replica, minAvailable 1 blocks every node drain.
   maxUnavailable: 1
 kafka:
   clusterName: kafka-prod-dimo-kafka
-
-# Public entry on the shared Gateway (templates/httproute.yaml).
 route:
   enabled: true
   hostnames:
-  - rewards-api.dimo.zone
+    - rewards-api.dimo.zone
   paths:
-  - path: /
-    type: PathPrefix
+    - path: /
+      type: PathPrefix
   cors:
     allowOrigins:
-    - https://app.dimo.zone
+      - https://app.dimo.zone
     allowCredentials: true
