@@ -159,10 +159,9 @@ func main() {
 		}
 
 		go func() {
+			// Consume only returns on a consumer error, so reaching here is always fatal.
 			err := services.Consume(ctx, consumer, &settings, statusProc)
-			if err != nil {
-				logger.Fatal().Err(err).Send()
-			}
+			logger.Fatal().Err(err).Send()
 		}()
 
 		logger.Info().Msgf("Starting HTTP server on port %s.", settings.Port)
