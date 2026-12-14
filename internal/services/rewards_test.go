@@ -2,12 +2,15 @@ package services
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math/big"
 	"testing"
 	"time"
 
-	pb_devices "github.com/DIMO-Network/devices-api/pkg/grpc"
+	att_types "github.com/DIMO-Network/attestation-api/pkg/types"
+	"github.com/DIMO-Network/cloudevent"
+	pb_fetch "github.com/DIMO-Network/fetch-api/pkg/grpc"
 	"github.com/DIMO-Network/rewards-api/internal/config"
 	"github.com/DIMO-Network/rewards-api/internal/services/ch"
 	"github.com/DIMO-Network/rewards-api/internal/services/identity"
@@ -27,7 +30,38 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
+
+// fakeVINFetchClient serves VIN attestations the way fetch-api does for
+// assignPoints, keyed by the vehicle DID it is queried with.
+type fakeVINFetchClient struct {
+	pb_fetch.FetchServiceClient
+	vins map[string]string
+}
+
+func (f *fakeVINFetchClient) GetLatestCloudEvent(_ context.Context, in *pb_fetch.GetLatestCloudEventRequest, _ ...grpc.CallOption) (*pb_fetch.GetLatestCloudEventResponse, error) {
+	vin, ok := f.vins[in.GetOptions().GetSubject().GetValue()]
+	if !ok {
+		return nil, status.Error(codes.NotFound, "no VIN attestation")
+	}
+	subj, err := json.Marshal(att_types.VINSubject{VehicleIdentificationNumber: vin})
+	if err != nil {
+		return nil, err
+	}
+	data, err := json.Marshal(att_types.Credential{CredentialSubject: subj})
+	if err != nil {
+		return nil, err
+	}
+	return &pb_fetch.GetLatestCloudEventResponse{CloudEvent: &pb_fetch.CloudEvent{Data: data}}, nil
+}
+
+// vinAttestationSubject is the subject assignPoints asks fetch-api about.
+func vinAttestationSubject(tokenID int64) string {
+	return cloudevent.ERC721DID{ChainID: 137, ContractAddress: common.HexToAddress("0xbA5738a18d83D41847dfFbDC6101d37C69c9B0cF"), TokenID: big.NewInt(tokenID)}.String()
+}
 
 const (
 	macaron = "0x4c674ddE8189aEF6e3b58F5a36d7438b2b1f6Bc2"
@@ -386,8 +420,8 @@ func TestStreak(t *testing.T) {
 			ctrl := gomock.NewController(t)
 
 			chClient := NewMockDeviceActivityClient(ctrl)
-			devicesClient := NewMockDevicesClient(ctrl)
 			identClient := NewMockIdentityClient(ctrl)
+			fetchClient := &fakeVINFetchClient{vins: make(map[string]string)}
 
 			var devices []*ch.Vehicle
 
@@ -418,13 +452,9 @@ func TestStreak(t *testing.T) {
 								"tokenId": v.ManufacturerTokenID,
 							},
 						}
-
-						devicesClient.EXPECT().GetVehicleByTokenIdFast(gomock.Any(), &pb_devices.GetVehicleByTokenIdFastRequest{
-							TokenId: uint32(v.TokenID),
-						}).Return(&pb_devices.GetVehicleByTokenIdFastResponse{
-							Vin: v.VIN,
-						}, nil)
 					}
+
+					fetchClient.vins[vinAttestationSubject(int64(v.TokenID))] = v.VIN
 
 					var vd identity.VehicleDescription
 					require.NoError(t, mapstructure.Decode(m, &vd))
@@ -434,7 +464,7 @@ func TestStreak(t *testing.T) {
 
 			chClient.EXPECT().DescribeActiveDevices(gomock.Any(), date.NumToWeekStart(issuanceWeek), date.NumToWeekEnd(issuanceWeek)).Return(devices, nil)
 
-			rwBonusService := NewBaselineRewardService(&settings, transferService, chClient, identClient, issuanceWeek, &logger, nil)
+			rwBonusService := NewBaselineRewardService(&settings, transferService, chClient, identClient, issuanceWeek, &logger, fetchClient)
 
 			err = rwBonusService.assignPoints()
 			if err != nil {

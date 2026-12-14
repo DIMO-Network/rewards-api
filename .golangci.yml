@@ -1,5 +1,10 @@
 version: "2"
 linters:
+  settings:
+    govet:
+      disable:
+        # Reports calls it cannot inline (generic slices.Contains*), not code problems.
+        - inline
   exclusions:
     generated: lax
     presets:
