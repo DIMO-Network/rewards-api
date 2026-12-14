@@ -27,13 +27,14 @@ spec:
                     operator: In
                     values:
                     - private
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
           containers:
           - name: ensure-attestations
             securityContext:
               {{- toYaml .Values.securityContext | nindent 14 }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-            command: ['/bin/sh']
-            args: ['-c', '/rewards-api ensure-attestations; CODE=$?; echo "attestation ensured complete"; exit $CODE;']
+            command: ["/rewards-api", "ensure-attestations"]
             envFrom:
             - configMapRef:
                 name: {{ include "rewards-api.fullname" . }}-config

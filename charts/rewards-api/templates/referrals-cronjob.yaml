@@ -27,13 +27,14 @@ spec:
                     operator: In
                     values:
                     - private
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
           containers:
           - name: weekly-rewards-calculation
             securityContext:
               {{- toYaml .Values.securityContext | nindent 14 }}
             image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-            command: ['/bin/sh']
-            args: ['-c', '/rewards-api issue-referral-bonus; CODE=$?; echo "weekly referrals calculation completed"; exit $CODE;']
+            command: ["/rewards-api", "issue-referral-bonus"]
             envFrom:
             - configMapRef:
                 name: {{ include "rewards-api.fullname" . }}-config
