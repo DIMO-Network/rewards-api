@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/rewards-api
   pullPolicy: IfNotPresent
-  tag: 314328e
+  tag: f3359c5
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
@@ -61,7 +61,6 @@ env:
   VINVC_CONCURRENCY_LIMIT: 5
 service:
   type: ClusterIP
-  # No monitoring port: rewards-api starts only the Fiber server (PORT) and gRPC (GRPC_PORT).
   ports:
     http:
       port: 8080
@@ -99,7 +98,6 @@ podDisruptionBudget:
   maxUnavailable: 1
 kafka:
   clusterName: kafka-dev-dimo-kafka
-# Keep disabled: rewards-api serves no /metrics listener yet (see service.ports above).
 serviceMonitor:
   enabled: false
   path: /metrics
