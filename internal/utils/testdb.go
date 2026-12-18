@@ -8,7 +8,6 @@ import (
 
 	"github.com/DIMO-Network/rewards-api/internal/database"
 	"github.com/DIMO-Network/shared/pkg/db"
-	"github.com/docker/go-connections/nat"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 	"github.com/testcontainers/testcontainers-go"
@@ -34,7 +33,7 @@ func GetDbConnection(ctx context.Context, t *testing.T, logger zerolog.Logger) (
 		t.Fatal(err)
 	}
 
-	mport, err := cont.MappedPort(ctx, nat.Port(nport))
+	mport, err := cont.MappedPort(ctx, nport)
 	if err != nil {
 		t.Fatal(err)
 	}
