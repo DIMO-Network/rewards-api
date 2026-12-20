@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: dimozone/rewards-api
   pullPolicy: IfNotPresent
-  tag: 816334e
+  tag: b9d0aef
 imagePullSecrets: []
 nameOverride: ''
 fullnameOverride: ''
