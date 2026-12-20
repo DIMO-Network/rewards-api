@@ -91,29 +91,8 @@ func main() {
 			return c.SendStatus(fiber.StatusOK)
 		})
 
-		chClient, err := ch.NewClient(&settings)
-		if err != nil {
-			logger.Fatal().Err(err).Msg("Failed to create ClickHouse client.")
-		}
-
-		fetchConn, err := grpc.NewClient(settings.FetchAPIGRPCAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
-		if err != nil {
-			logger.Fatal().Err(err).Msg("Failed to create devices-api connection.")
-		}
-		defer fetchConn.Close()
-
-		fetchClient := pb_fetch.NewFetchServiceClient(fetchConn)
-
 		rewardsController := controllers.RewardsController{
-			DB:       pdb,
-			Logger:   &logger,
-			ChClient: chClient,
-			Settings: &settings,
-			IdentClient: &identity.Client{
-				QueryURL: settings.IdentityQueryURL,
-				Client:   &http.Client{},
-			},
-			FetchClient: fetchClient,
+			DB: pdb,
 		}
 
 		deviceController := controllers.DeviceController{
@@ -136,7 +115,6 @@ func main() {
 		v1.Get("/aftermarket/device/:tokenID", deviceController.GetDevice)
 		v1.Get("/rewards/convert", rewardsController.GetHistoricalConversion)
 		user := v1.Group("/user", jwtAuth)
-		user.Get("/", rewardsController.GetUserRewards)
 		user.Get("/history", rewardsController.GetUserRewardsHistory)
 		user.Get("/history/transactions", rewardsController.GetTransactionHistory)
 		user.Get("/history/balance", rewardsController.GetBalanceHistory)
