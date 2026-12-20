@@ -27,6 +27,7 @@ import (
 	"github.com/DIMO-Network/rewards-api/internal/services/identity"
 	"github.com/DIMO-Network/rewards-api/internal/services/mobileapi"
 	"github.com/DIMO-Network/rewards-api/pkg/date"
+	"github.com/DIMO-Network/server-garage/pkg/fibercommon"
 	pb_rewards "github.com/DIMO-Network/shared/api/rewards"
 	"github.com/DIMO-Network/shared/pkg/db"
 	"github.com/DIMO-Network/shared/pkg/settings"
@@ -83,6 +84,8 @@ func main() {
 				return ErrorHandler(c, err, &logger, settings.Environment == "prod")
 			},
 		})
+		// First middleware: bound request body decompression before anything reads the body.
+		app.Use(fibercommon.DecompressionLimit(0))
 
 		app.Get("/", func(c *fiber.Ctx) error {
 			return c.SendStatus(fiber.StatusOK)
